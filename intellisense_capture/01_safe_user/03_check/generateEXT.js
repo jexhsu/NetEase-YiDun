@@ -1,5 +1,5 @@
-const encrypt = require("../../common/encypt");
-const encodeWithKeyMaterial = require("../../common/encodeWithKeyMaterial");
+const encrypt = require("./common/encypt");
+const encodeWithKeyMaterial = require("../02_get/common/encodeWithKeyMaterial");
 
 module.exports = function generateEXT(token, curEncryptedTraces) {
     const key = '1,' + curEncryptedTraces.length;

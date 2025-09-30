@@ -1,6 +1,6 @@
-const encrypt = require("../../common/encypt");
-const encodeWithKeyMaterial = require("../../common/encodeWithKeyMaterial");
-const mouseDataArray = require("../../common/collectedMouseData")
+const encrypt = require("./common/encypt");
+const encodeWithKeyMaterial = require("../02_get/common/encodeWithKeyMaterial");
+const mouseDataArray = require("./common/collectedMouseData")
 
 module.exports = function generateP(token, index) {
     const traceObj = mouseDataArray[index];

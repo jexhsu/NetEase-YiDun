@@ -3,25 +3,15 @@ __ROUND_KEY__ = "037606da0296055c"
 __SBOX__ = "a7be3f3933fa8c5fcf86c4b6908b569ba1e26c1a6d7cfbf60ae4b00e074a194dac4b73e7f898541159a39d08183b76eedee3ed341e6685d2357440158394b1ff03a9004cbbb5ca7dcb7f41489a16e03dcc9c71eb3c9796685b1d01b4d56193a6e1f1a2470445c191ae49c5d82765dc82c350f263387a24a502fcbf442e2dddaad0e936d9ea22b89275307b42518fbc3a626ba806d4ecd6d725f50cc8c72fefa4551ccd6fc9b2b7ab954f815c7264c6e51f4eaf99885a79892b1b60a0b3526e57ba5d178d370958847eb9fd28f9ce0bc023f4148a2adfe632126769057043d3bd8eda0df7872629f3809ef05310e83113216afe202c460fc23e789f77d1addb5e"
 __BASE64_ALPHABET__ = "MB.CfHUzEeJpsuGkgNwhqiSaI4Fd9L6jYKZAxn1/Vml0c5rbXRP+8tD3QTO2vWyo"
 __BASE64_PADDING__ = 7
-
-
-
-str = "yv9Td8KsOifjnvZ5LCyhMFngE64XxLr6"
-
+__SALT__ = Array.from({ length: 4 }, () =>
+    Math.floor(Math.random() * 256) - 128
+);// ! 调试的话 固定盐值
 
 function toSignedByte(val) {
     return val < -128 ? toSignedByte(256 + val)
         : val > 127 ? toSignedByte(val - 256)
             : val;
 }
-function random4Bytes() {
-    const arr = [];
-    for (let i = 0;i < 4;i++) {
-        arr[i] = toSignedByte(Math.floor(Math.random() * 256));
-    }
-    return [1, 1, 1, 1];
-}
-
 function normalizeToSignedByte(val) {
     return val < -128 ? normalizeToSignedByte(256 + val)
         : val > 127 ? normalizeToSignedByte(val - 256)
@@ -62,11 +52,11 @@ function xorArrays(a = [], b = []) {
 function buildKeyMaterial() {
     const seed = "fd6a43ae25f74398b61c03c83be37449";
     let key = stringToByteArray(seed); // 前面定义的 stringToByteArray
-    const salt = random4Bytes();
+
     key = normalize64(key);
-    key = xorArrays(key, normalize64(salt));
+    key = xorArrays(key, normalize64(__SALT__));
     key = normalize64(key);
-    return [key, salt];
+    return [key, __SALT__];
 }
 
 
@@ -164,8 +154,6 @@ function padArray(input) {
 
     return padded;
 }
-
-
 
 function toArray(input) {
     if (Array.isArray(input)) {
@@ -274,7 +262,7 @@ const customBase64Encode = require("./customBase64Encode")
 function encodeWithKeyMaterial(inputData) {
     // 初始化阶段
     const inputBytes = stringToByteArray(inputData);
-    const [encryptionKey, salt] = buildKeyMaterial();
+    const [encryptionKey, __SALT__] = buildKeyMaterial();
     const crcBytes = stringToByteArray(crc32(inputBytes));
 
     // 数据准备：原始数据 + CRC校验码
@@ -283,7 +271,7 @@ function encodeWithKeyMaterial(inputData) {
     const dataChunks = chunk64(paddedData);   // 分成64字节块
 
     // 初始化输出缓冲区，以盐值开头
-    let outputBuffer = [...toArray(salt)];
+    let outputBuffer = [...toArray(__SALT__)];
     let dynamicKey = encryptionKey;
 
     // 逐块加密处理
@@ -306,7 +294,7 @@ function encodeWithKeyMaterial(inputData) {
 
 
         // 将结果复制到输出缓冲区（跳过开头的盐值部分）
-        const outputOffset = chunkIndex * 64 + salt.length;
+        const outputOffset = chunkIndex * 64 + __SALT__.length;
         copySubArray(dynamicKey, 0, outputBuffer, outputOffset, 64);
     }
 
