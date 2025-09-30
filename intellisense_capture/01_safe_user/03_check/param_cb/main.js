@@ -1,7 +1,8 @@
 const encodeWithKeyMaterial = require("../common/encodeWithKeyMaterial");
 const generateRandomString = require("./generateRandomString");
 
-module.exports = (() => {
+
+module.exports = function generateCB() {
     const code = "vfnv46";
     const positions = [1, 10, 12, 13, 26, 31];
     let base = generateRandomString(32).split('');
@@ -11,4 +12,4 @@ module.exports = (() => {
     });
 
     return encodeWithKeyMaterial(base.join(''));
-})();
+}

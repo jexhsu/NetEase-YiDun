@@ -1,3 +1,9 @@
-const data = require("../intellisense_capture/param_data/main")
+const cb = require("../intellisense_capture/01_safe_user/02_check/param_cb/main")
 
-console.log(data)
+
+
+const { generateM } = require("../intellisense_capture/01_safe_user/02_check/param_data/sub_m/m")
+
+
+
+console.log(generateM())
